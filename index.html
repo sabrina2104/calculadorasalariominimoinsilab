@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué pasa con cada aumento del salario mínimo para 2027?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--soft:#ebf6fc;--ink:#1b1b1b;--muted:#606060;--line:#a8d7f1;--accent:#009bd4;--accent-2:#01addf;--accent-mid:#70c2e8;--accent-soft:#d5ebf9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:20px 16px 24px}
+h1{font-size:24px;line-height:1.25;margin:0 0 8px}
+.intro{font-size:16px;line-height:1.55;color:var(--muted);margin:0 0 18px}
+.calc{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:20px}
+.lbl{font-size:14px;font-weight:600;margin:0 0 10px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.opts button{flex:1 1 64px;font:700 19px Inter,Arial,sans-serif;padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.opts button:hover{border-color:var(--accent-mid)}
+.opts button[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.opts button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box.wide{grid-column:1/-1;background:var(--accent-soft)}
+.box small{display:block;font-size:13.5px;color:var(--muted)}
+.box b{display:block;font-size:28px;line-height:1.2;margin:4px 0;font-variant-numeric:tabular-nums}
+.box span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
+.gauge{position:relative;height:40px;margin-top:10px}
+.gauge::before{content:"";position:absolute;left:0;right:0;top:8px;height:12px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+.gr{position:absolute;top:8px;height:12px;border-radius:6px;background:var(--accent);transition:left .4s,width .4s}
+.gx{position:absolute;left:0;right:0;top:24px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.msg{font-size:15.5px;line-height:1.55;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.nota{font-size:13px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+@media (max-width:560px){.res{grid-template-columns:1fr}.box b{font-size:24px}h1{font-size:21px}.opts button{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<h1>¿Qué pasa con cada aumento del salario mínimo para 2027?</h1>
+<p class="intro">Escoja un aumento. El cálculo parte de una referencia de 7 %, que corresponde a la inflación esperada para el cierre de 2026 más la productividad.</p>
+<div class="calc">
+<p class="lbl" id="lblAum">Aumento del salario mínimo</p>
+<div class="opts" id="opts" role="radiogroup" aria-labelledby="lblAum"></div>
+<div class="res" aria-live="polite">
+<div class="box"><small>Salario mínimo mensual en 2027</small><b id="sSal">–</b><span>frente a $1.750.905 en 2026</span></div>
+<div class="box"><small>Ganancia de poder de compra</small><b id="sReal">–</b><span>frente a una inflación esperada de 6,78 % al cierre de 2026</span></div>
+<div class="box wide"><small>Puntos que sumaría a la inflación de 2027</small><b id="sEf">–</b><span>Rango entre la estimación directa de Insilab (cota inferior) y la que resulta de los coeficientes del Banco de la República (cota superior)</span>
+<div class="gauge" aria-hidden="true"><div class="gr" id="gR"></div><div class="gx"><span>0</span><span>0,6</span><span>1,2</span></div></div></div>
+</div>
+<p class="msg" id="sMsg"></p>
+</div>
+<p class="nota">Estos efectos se suman a la inercia que ya trae 2027 por la indexación de arriendos, matrículas y tarifas. El salario no incluye el auxilio de transporte.<br>Fuente: Insilab, con datos del DANE y estudios del Banco de la República.</p>
+</main>
+<script>
+(function(){
+function rs(){try{parent.postMessage({tipo:'calc-minimo-altura',altura:document.documentElement.scrollHeight},'*');}catch(e){}}
+window.addEventListener('load',rs);window.addEventListener('resize',rs);
+function f(x,d){return x.toFixed(d).replace('.',',');}
+/* [aumento %, efecto mínimo, efecto máximo, ganancia real %, mensaje] — Insilab, Cuadro 3 */
+var S=[[7,0,0,0.2,'Con 7 % el mínimo conserva su poder de compra y la inflación de 2027 no recibe presión adicional por esta vía.'],
+[8,0.03,0.14,1.1,'Con 8 % el efecto adicional sobre la inflación es pequeño y el trabajador gana cerca de 1 % en poder de compra.'],
+[9,0.07,0.28,2.1,'Con 9 %, el techo que han planteado los empresarios, el efecto sigue siendo moderado, aunque ya no es despreciable si se usan los coeficientes del Banco de la República.'],
+[12,0.16,0.70,4.9,'Con 12 %, en la parte alta del rango y sumado a la inercia, la inflación de 2027 quedaría más cerca de 6 % que de 5 % y la meta se aplazaría otra vez.'],
+[15,0.26,1.12,7.7,'Con 15 %, un segundo aumento de dos dígitos tendría además efectos sobre las expectativas que estos cálculos no alcanzan a medir.']];
+var SAL=1750905,op=document.getElementById('opts'),bt=[];
+S.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.textContent=s[0]+' %';b.onclick=function(){sel(i);};op.appendChild(b);bt.push(b);});
+function sel(i){var s=S[i];bt.forEach(function(b,j){b.setAttribute('aria-checked',j===i);b.tabIndex=j===i?0:-1;});
+ document.getElementById('sSal').textContent='$'+Math.round(SAL*(1+s[0]/100)).toLocaleString('es-CO');
+ document.getElementById('sReal').textContent='+'+f(s[3],1)+' %';
+ document.getElementById('sEf').textContent=s[2]===0?'Ninguno':f(s[1],2)+' a '+f(s[2],2);
+ var g=document.getElementById('gR');g.style.left=(s[1]/1.2*100)+'%';g.style.width=(s[2]===0?0:Math.max((s[2]-s[1])/1.2*100,1.5))+'%';
+ document.getElementById('sMsg').textContent=s[4];rs();}
+op.addEventListener('keydown',function(e){var i=bt.indexOf(document.activeElement);if(i<0)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();i=(i+1)%bt.length;sel(i);bt[i].focus();}
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();i=(i-1+bt.length)%bt.length;sel(i);bt[i].focus();}});
+sel(0);
+})();
+</script>
+</body></html>
